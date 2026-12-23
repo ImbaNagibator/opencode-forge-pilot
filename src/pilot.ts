@@ -36,6 +36,14 @@ export interface PilotLessonsSummary {
   drafts: { title: string; body: string }[]
 }
 
+export interface PilotGraphSummary {
+  files: number
+  symbols: number
+  calls: number
+  builtAt: number
+  truncated: boolean
+}
+
 export function truncate(value: string, max: number): string {
   const flat = value.replace(/\s+/g, " ").trim()
   return flat.length <= max ? flat : `${flat.slice(0, max - 1)}…`
@@ -174,6 +182,27 @@ export function contractSummary(raw: unknown, sessionID: string): PilotContractS
     done: criteria.filter((criterion) => criterion.done).length,
     total: criteria.length,
     criteria,
+  }
+}
+
+/** Summarize graph.json produced by opencode-forge-graph. */
+export function graphSummary(raw: unknown): PilotGraphSummary | undefined {
+  const record = asRecord(raw)
+  if (!record || record.version !== 1 || typeof record.builtAt !== "number") return undefined
+  const files = asRecord(record.files)
+  const symbols = asRecord(record.symbols)
+  const calls = Array.isArray(record.calls) ? record.calls : []
+  if (!files || !symbols) return undefined
+  const symbolCount = Object.values(symbols).filter((item) => {
+    const symbol = asRecord(item)
+    return symbol !== undefined && symbol.kind !== "module"
+  }).length
+  return {
+    files: Object.keys(files).length,
+    symbols: symbolCount,
+    calls: calls.length,
+    builtAt: record.builtAt,
+    truncated: record.truncated === true,
   }
 }
 

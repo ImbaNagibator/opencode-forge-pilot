@@ -7,8 +7,9 @@ Part of the **Forge** family:
 - [`opencode-forge-lessons`](https://github.com/ImbaNagibator/opencode-forge-lessons) — project lessons learned from corrections
 - [`opencode-forge-contract`](https://github.com/ImbaNagibator/opencode-forge-contract) — spec-locked acceptance criteria
 - [`opencode-forge-pilot`](https://github.com/ImbaNagibator/opencode-forge-pilot) — live session supervision panel (this repo)
+- [`opencode-forge-graph`](https://github.com/ImbaNagibator/opencode-forge-graph) — local TS/JS code graph for impact, callers and traces
 
-Pilot is independent: it works on its own and simply hides the contract or lessons sections when the sibling packages are not installed.
+Pilot is independent: it works on its own and simply hides the contract, graph or lessons sections when the sibling packages are not installed.
 
 ## What it does
 
@@ -16,6 +17,7 @@ Pilot is independent: it works on its own and simply hides the contract or lesso
 
 - session status (`running` / `retrying` / `idle`), selected model, cost, and title;
 - **Contract** — progress, spec and checklist from `.opencode/forge/contracts.json` (if `opencode-forge-contract` is installed and has an active contract for this session);
+- **Code graph** — file, symbol and call-edge counts with build time from `.opencode/forge/graph.json` (if `opencode-forge-graph` is installed and the graph has been built);
 - **Lessons** — approved count and drafts awaiting review from `.opencode/forge/lessons.json` (if `opencode-forge-lessons` is installed);
 - **pending permission requests**;
 - **Activity** — the last 12 tool calls in this session with their status (`…` running, `✓` succeeded, `✗` failed) and a short detail (shell command, file path, pattern/query).
@@ -76,12 +78,14 @@ Pilot writes no files. Two files are read when they exist:
 ```text
 <project>/.opencode/forge/contracts.json
 <project>/.opencode/forge/lessons.json
+<project>/.opencode/forge/graph.json
 ```
 
 The project root is the nearest ancestor containing `.git` or `.opencode` (falling back to the current directory). Pilot only needs two fields:
 
 - `contracts[sessionID]` with `spec`, `criteria[]` (`text`, `done`, optional `evidence`) and optional `closedAt`; closed contracts are ignored;
-- `lessons[]` with `status` (`approved` / `draft`), `title` and `body`.
+- `lessons[]` with `status` (`approved` / `draft`), `title` and `body`;
+- `graph.json` with `version: 1`, `builtAt`, `files`, `symbols` and `calls`; only the summary counts are read.
 
 If the files are missing or malformed, the corresponding section is hidden/empty. Both files are re-read every 2 seconds while the TUI is open.
 

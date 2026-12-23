@@ -5,6 +5,7 @@ import {
   contractSummary,
   describeTool,
   formatCost,
+  graphSummary,
   lessonsSummary,
   truncate,
   type ActivityItem,
@@ -33,12 +34,14 @@ export default Plugin.define({
     const stateDir = forgeDir(directory)
     const contractsPath = join(stateDir, "contracts.json")
     const lessonsPath = join(stateDir, "lessons.json")
+    const graphPath = join(stateDir, "graph.json")
 
     const [feeds, setFeeds] = createSignal<Record<string, ActivityItem[]>>({})
     const [statuses, setStatuses] = createSignal<Record<string, PilotStatus>>({})
     const [pending, setPending] = createSignal<Record<string, number>>({})
     const [contractsRaw, setContractsRaw] = createSignal<unknown>(undefined)
     const [lessonsRaw, setLessonsRaw] = createSignal<unknown>(undefined)
+    const [graphRaw, setGraphRaw] = createSignal<unknown>(undefined)
 
     const toolNames = new Map<string, string>()
 
@@ -132,12 +135,14 @@ export default Plugin.define({
     })
 
     const refreshState = async () => {
-      const [contracts, lessons] = await Promise.all([
+      const [contracts, lessons, graph] = await Promise.all([
         readJson<unknown>(contractsPath, undefined),
         readJson<unknown>(lessonsPath, undefined),
+        readJson<unknown>(graphPath, undefined),
       ])
       setContractsRaw(contracts)
       setLessonsRaw(lessons)
+      setGraphRaw(graph)
     }
     await refreshState()
     const timer = setInterval(() => void refreshState(), 2000)
@@ -224,6 +229,7 @@ export default Plugin.define({
       const pendingCount = () => pending()[sessionID()] ?? 0
       const contract = createMemo(() => contractSummary(contractsRaw(), sessionID()))
       const lessons = createMemo(() => lessonsSummary(lessonsRaw()))
+      const graph = createMemo(() => graphSummary(graphRaw()))
       const cost = () => {
         activity()
         try {
@@ -293,6 +299,21 @@ export default Plugin.define({
                     <Show when={value().criteria.length > 12}>
                       <text fg={context.theme.text.faint}>… and {value().criteria.length - 12} more criteria</text>
                     </Show>
+                  </box>
+                )}
+              </Show>
+
+              <Show when={graph()}>
+                {(value) => (
+                  <box flexDirection="column">
+                    <text fg={context.theme.text.feedback.info.base}>Code graph</text>
+                    <text fg={context.theme.text.muted}>
+                      {value().files} files · {value().symbols} symbols · {value().calls} call edges
+                      {value().truncated ? " · partial index" : ""}
+                    </text>
+                    <text fg={context.theme.text.faint}>
+                      built {new Date(value().builtAt).toISOString().replace(/\.\d+Z$/, "Z")}
+                    </text>
                   </box>
                 )}
               </Show>

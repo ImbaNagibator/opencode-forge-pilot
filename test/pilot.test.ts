@@ -6,6 +6,7 @@ import {
   describeTool,
   extractDetail,
   formatCost,
+  graphSummary,
   lessonsSummary,
   truncate,
 } from "../src/pilot.ts"
@@ -109,6 +110,26 @@ test("lessonsSummary counts approved lessons and lists drafts", () => {
     ],
   })
   assert.deepEqual(lessonsSummary(undefined), { approved: 0, drafts: [] })
+})
+
+test("graphSummary reads Forge Graph stats", () => {
+  const raw = {
+    version: 1,
+    builtAt: 1766400000000,
+    truncated: false,
+    files: { "src/a.ts": {}, "src/b.ts": {} },
+    symbols: { "src/a.ts#run": { kind: "function" }, "src/a.ts#<module>": { kind: "module" } },
+    calls: [{ from: "a", to: "b", kind: "call" }],
+  }
+  assert.deepEqual(graphSummary(raw), {
+    files: 2,
+    symbols: 1,
+    calls: 1,
+    builtAt: 1766400000000,
+    truncated: false,
+  })
+  assert.equal(graphSummary(undefined), undefined)
+  assert.equal(graphSummary({ version: 2 }), undefined)
 })
 
 test("formatCost and truncate", () => {

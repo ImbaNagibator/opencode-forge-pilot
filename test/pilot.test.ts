@@ -9,6 +9,7 @@ import {
   graphSummary,
   lessonsSummary,
   truncate,
+  verifySummary,
 } from "../src/pilot.ts"
 
 const ROOT = "/work/project"
@@ -130,6 +131,35 @@ test("graphSummary reads Forge Graph stats", () => {
   })
   assert.equal(graphSummary(undefined), undefined)
   assert.equal(graphSummary({ version: 2 }), undefined)
+})
+
+test("verifySummary picks the latest run for the session", () => {
+  const raw = {
+    version: 1,
+    runs: [
+      { sessionID: "ses_a", command: "npm test", success: true, timedOut: false, durationMs: 1000, at: 1, criterion: 1, recorded: true },
+      { sessionID: "ses_b", command: "lint", success: false, timedOut: false, durationMs: 100, at: 2 },
+      { sessionID: "ses_a", command: "npm run build", success: false, timedOut: true, durationMs: 120000, at: 3 },
+    ],
+  }
+  assert.deepEqual(verifySummary(raw, "ses_a"), {
+    success: false,
+    timedOut: true,
+    command: "npm run build",
+    durationMs: 120000,
+    recorded: false,
+    at: 3,
+  })
+  assert.deepEqual(verifySummary(raw, "ses_b"), {
+    success: false,
+    timedOut: false,
+    command: "lint",
+    durationMs: 100,
+    recorded: false,
+    at: 2,
+  })
+  assert.equal(verifySummary(raw, "ses_missing"), undefined)
+  assert.equal(verifySummary(undefined, "ses_a"), undefined)
 })
 
 test("formatCost and truncate", () => {

@@ -8,6 +8,7 @@ import {
   graphSummary,
   lessonsSummary,
   truncate,
+  verifySummary,
   type ActivityItem,
   type PilotStatus,
 } from "./pilot.ts"
@@ -35,6 +36,7 @@ export default Plugin.define({
     const contractsPath = join(stateDir, "contracts.json")
     const lessonsPath = join(stateDir, "lessons.json")
     const graphPath = join(stateDir, "graph.json")
+    const verifyPath = join(stateDir, "verify.json")
 
     const [feeds, setFeeds] = createSignal<Record<string, ActivityItem[]>>({})
     const [statuses, setStatuses] = createSignal<Record<string, PilotStatus>>({})
@@ -42,6 +44,7 @@ export default Plugin.define({
     const [contractsRaw, setContractsRaw] = createSignal<unknown>(undefined)
     const [lessonsRaw, setLessonsRaw] = createSignal<unknown>(undefined)
     const [graphRaw, setGraphRaw] = createSignal<unknown>(undefined)
+    const [verifyRaw, setVerifyRaw] = createSignal<unknown>(undefined)
 
     const toolNames = new Map<string, string>()
 
@@ -135,14 +138,16 @@ export default Plugin.define({
     })
 
     const refreshState = async () => {
-      const [contracts, lessons, graph] = await Promise.all([
+      const [contracts, lessons, graph, verify] = await Promise.all([
         readJson<unknown>(contractsPath, undefined),
         readJson<unknown>(lessonsPath, undefined),
         readJson<unknown>(graphPath, undefined),
+        readJson<unknown>(verifyPath, undefined),
       ])
       setContractsRaw(contracts)
       setLessonsRaw(lessons)
       setGraphRaw(graph)
+      setVerifyRaw(verify)
     }
     await refreshState()
     const timer = setInterval(() => void refreshState(), 2000)
@@ -230,6 +235,7 @@ export default Plugin.define({
       const contract = createMemo(() => contractSummary(contractsRaw(), sessionID()))
       const lessons = createMemo(() => lessonsSummary(lessonsRaw()))
       const graph = createMemo(() => graphSummary(graphRaw()))
+      const verify = createMemo(() => verifySummary(verifyRaw(), sessionID()))
       const cost = () => {
         activity()
         try {
@@ -313,6 +319,29 @@ export default Plugin.define({
                     </text>
                     <text fg={context.theme.text.faint}>
                       built {new Date(value().builtAt).toISOString().replace(/\.\d+Z$/, "Z")}
+                    </text>
+                  </box>
+                )}
+              </Show>
+
+              <Show when={verify()}>
+                {(value) => (
+                  <box flexDirection="column">
+                    <text fg={context.theme.text.feedback.info.base}>Verification</text>
+                    <text
+                      fg={
+                        value().timedOut || !value().success
+                          ? context.theme.text.feedback.error.base
+                          : context.theme.text.feedback.success.base
+                      }
+                    >
+                      {value().timedOut ? "TIMEOUT" : value().success ? "PASS" : "FAIL"}{" "}
+                      {truncate(value().command, 100)} ({(value().durationMs / 1000).toFixed(2)}s)
+                    </text>
+                    <text fg={context.theme.text.muted}>
+                      {value().criterion !== undefined
+                        ? `criterion #${value().criterion} · ${value().recorded ? "evidence recorded" : "not recorded"}`
+                        : "no criterion attached"}
                     </text>
                   </box>
                 )}

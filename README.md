@@ -8,8 +8,9 @@ Part of the **Forge** family:
 - [`opencode-forge-contract`](https://github.com/ImbaNagibator/opencode-forge-contract) — spec-locked acceptance criteria
 - [`opencode-forge-pilot`](https://github.com/ImbaNagibator/opencode-forge-pilot) — live session supervision panel (this repo)
 - [`opencode-forge-graph`](https://github.com/ImbaNagibator/opencode-forge-graph) — local TS/JS code graph for impact, callers and traces
+- [`opencode-forge-verify`](https://github.com/ImbaNagibator/opencode-forge-verify) — runs verification commands and records evidence on contract criteria
 
-Pilot is independent: it works on its own and simply hides the contract, graph or lessons sections when the sibling packages are not installed.
+Pilot is independent: it works on its own and simply hides the contract, graph, verification or lessons sections when the sibling packages are not installed or have no state yet.
 
 ## What it does
 
@@ -17,6 +18,7 @@ Pilot is independent: it works on its own and simply hides the contract, graph o
 
 - session status (`running` / `retrying` / `idle`), selected model, cost, and title;
 - **Contract** — progress, spec and checklist from `.opencode/forge/contracts.json` (if `opencode-forge-contract` is installed and has an active contract for this session);
+- **Verification** — the latest `forge_verify` run for this session from `.opencode/forge/verify.json`: `PASS` / `FAIL` / `TIMEOUT`, command, duration, criterion number and whether evidence was recorded (if `opencode-forge-verify` is installed);
 - **Code graph** — file, symbol and call-edge counts with build time from `.opencode/forge/graph.json` (if `opencode-forge-graph` is installed and the graph has been built);
 - **Lessons** — approved count and drafts awaiting review from `.opencode/forge/lessons.json` (if `opencode-forge-lessons` is installed);
 - **pending permission requests**;
@@ -79,13 +81,15 @@ Pilot writes no files. Two files are read when they exist:
 <project>/.opencode/forge/contracts.json
 <project>/.opencode/forge/lessons.json
 <project>/.opencode/forge/graph.json
+<project>/.opencode/forge/verify.json
 ```
 
 The project root is the nearest ancestor containing `.git` or `.opencode` (falling back to the current directory). Pilot only needs two fields:
 
 - `contracts[sessionID]` with `spec`, `criteria[]` (`text`, `done`, optional `evidence`) and optional `closedAt`; closed contracts are ignored;
 - `lessons[]` with `status` (`approved` / `draft`), `title` and `body`;
-- `graph.json` with `version: 1`, `builtAt`, `files`, `symbols` and `calls`; only the summary counts are read.
+- `graph.json` with `version: 1`, `builtAt`, `files`, `symbols` and `calls`; only the summary counts are read;
+- `verify.json` with `runs[]` entries (`sessionID`, `command`, `success`, `timedOut`, `durationMs`, `criterion`, `recorded`, `at`); only the latest run for the current session is shown.
 
 If the files are missing or malformed, the corresponding section is hidden/empty. Both files are re-read every 2 seconds while the TUI is open.
 

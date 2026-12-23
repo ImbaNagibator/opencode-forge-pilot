@@ -44,6 +44,16 @@ export interface PilotGraphSummary {
   truncated: boolean
 }
 
+export interface PilotVerifySummary {
+  success: boolean
+  timedOut: boolean
+  command: string
+  durationMs: number
+  criterion?: number
+  recorded: boolean
+  at: number
+}
+
 export function truncate(value: string, max: number): string {
   const flat = value.replace(/\s+/g, " ").trim()
   return flat.length <= max ? flat : `${flat.slice(0, max - 1)}…`
@@ -183,6 +193,26 @@ export function contractSummary(raw: unknown, sessionID: string): PilotContractS
     total: criteria.length,
     criteria,
   }
+}
+
+/** Latest verification run for a session from verify.json produced by opencode-forge-verify. */
+export function verifySummary(raw: unknown, sessionID: string): PilotVerifySummary | undefined {
+  const record = asRecord(raw)
+  const runs = Array.isArray(record?.runs) ? record.runs : []
+  for (let index = runs.length - 1; index >= 0; index--) {
+    const run = asRecord(runs[index])
+    if (!run || run.sessionID !== sessionID || typeof run.command !== "string") continue
+    return {
+      success: run.success === true,
+      timedOut: run.timedOut === true,
+      command: run.command,
+      durationMs: typeof run.durationMs === "number" ? run.durationMs : 0,
+      ...(typeof run.criterion === "number" ? { criterion: run.criterion } : {}),
+      recorded: run.recorded === true,
+      at: typeof run.at === "number" ? run.at : 0,
+    }
+  }
+  return undefined
 }
 
 /** Summarize graph.json produced by opencode-forge-graph. */

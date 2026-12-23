@@ -1,6 +1,6 @@
 {
   "name": "opencode-forge-pilot",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Forge Pilot for OpenCode: a live supervision panel with your agent's activity, risky actions, cost, contract progress, and quick actions to explain or stop.",
   "type": "module",
   "license": "MIT",

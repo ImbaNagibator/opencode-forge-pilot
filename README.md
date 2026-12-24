@@ -9,6 +9,7 @@ Part of the **Forge** family:
 - [`opencode-forge-pilot`](https://github.com/ImbaNagibator/opencode-forge-pilot) — live session supervision panel (this repo)
 - [`opencode-forge-graph`](https://github.com/ImbaNagibator/opencode-forge-graph) — local TS/JS code graph for impact, callers and traces
 - [`opencode-forge-verify`](https://github.com/ImbaNagibator/opencode-forge-verify) — runs verification commands and records evidence on contract criteria
+- [`opencode-forge-method`](https://github.com/ImbaNagibator/opencode-forge-method) — skill pack (brainstorm, plan, TDD, debug, review, finish, handoff, UI accessibility) wired into the Forge plugins
 
 Pilot is independent: it works on its own and simply hides the contract, graph, verification or lessons sections when the sibling packages are not installed or have no state yet.
 

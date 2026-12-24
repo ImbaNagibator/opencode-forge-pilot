@@ -10,6 +10,7 @@ Part of the **Forge** family:
 - [`opencode-forge-graph`](https://github.com/ImbaNagibator/opencode-forge-graph) — local TS/JS code graph for impact, callers and traces
 - [`opencode-forge-verify`](https://github.com/ImbaNagibator/opencode-forge-verify) — runs verification commands and records evidence on contract criteria
 - [`opencode-forge-method`](https://github.com/ImbaNagibator/opencode-forge-method) — skill pack (brainstorm, plan, TDD, debug, review, finish, handoff, UI accessibility) wired into the Forge plugins
+- [`opencode-forge-crew`](https://github.com/ImbaNagibator/opencode-forge-crew) — role subagents, `/crew-*` commands, enforced destructive-command guard and edit freeze
 
 Pilot is independent: it works on its own and simply hides the contract, graph, verification or lessons sections when the sibling packages are not installed or have no state yet.
 

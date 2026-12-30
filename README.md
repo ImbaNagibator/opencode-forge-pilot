@@ -45,7 +45,28 @@ The same actions are in the command palette as **Forge Pilot: open panel**, **Fo
 
 ## Install
 
-The packages are not published to npm yet. Clone the repo and point OpenCode at the package directory:
+Install from npm:
+
+```bash
+opencode plugin add opencode-forge-pilot@latest
+```
+
+Or add it to the `plugins` array in `opencode.json` (or `opencode.jsonc`) — global (`~/.config/opencode/opencode.json`) or project-local:
+
+```jsonc
+{
+  "$schema": "https://opencode.ai/config.json",
+  "plugins": [
+    "opencode-forge-pilot@latest"
+  ]
+}
+```
+
+`@latest` follows new releases; pin a version or range instead if you want stable updates. Config reloads live; no restart is needed. Run `/pilot` inside a session to open the panel.
+
+The package has an intentionally empty server part so it installs through the same `plugins` list as its siblings; all functionality lives in the TUI part.
+
+For local development, clone the repo, install dependencies and point OpenCode at the package directory:
 
 ```bash
 git clone https://github.com/ImbaNagibator/opencode-forge-pilot.git ~/src/opencode-forge-pilot
@@ -53,27 +74,11 @@ cd ~/src/opencode-forge-pilot
 npm install
 ```
 
-Then add the absolute path to `opencode.json` (or `opencode.jsonc`) — global (`~/.config/opencode/opencode.json`) or project-local:
-
 ```jsonc
-{
-  "$schema": "https://opencode.ai/config.json",
-  "plugins": [
-    "/Users/you/src/opencode-forge-pilot"
-  ]
-}
+"plugins": ["/Users/you/src/opencode-forge-pilot"]
 ```
 
-Config reloads live; no restart is needed. Run `/pilot` inside a session to open the panel.
-
-For local development you can also link the folder into a project:
-
-```bash
-mkdir -p .opencode/plugins
-ln -s /Users/you/src/opencode-forge-pilot .opencode/plugins/opencode-forge-pilot
-```
-
-The package has an intentionally empty server part so it installs through the same `plugins` list as its siblings; all functionality lives in the TUI part.
+Or symlink it into `.opencode/plugins/opencode-forge-pilot`.
 
 ## State
 
